@@ -13,10 +13,10 @@ info:
     name: MIT
 
 servers:
-  - url: https://api.example.com/v1
+  - url: https://data01.al64.abrdns.com/api/v1
     description: Production server
   - url: http://localhost:3000/v1
-    description: Development server
+    description: Development server (direct to Docker)
 
 tags:
   - name: Webcams
