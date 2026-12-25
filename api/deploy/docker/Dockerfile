@@ -3,13 +3,13 @@ FROM node:18-alpine
 WORKDIR /app
 
 # Copy package files
-COPY ../src/package*.json ./
+COPY ../../src/package*.json ./
 
 # Install dependencies
 RUN npm ci --only=production
 
 # Copy application code
-COPY ../src/api/server.js .
+COPY ../../src/api/server.js .
 
 # Expose port
 EXPOSE 3000
