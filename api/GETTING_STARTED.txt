@@ -1,0 +1,358 @@
+╔════════════════════════════════════════════════════════════════════════════╗
+║                 VIDEO PROCESSING & WEBCAM MANAGEMENT API                   ║
+║                            GETTING STARTED GUIDE                           ║
+╚════════════════════════════════════════════════════════════════════════════╝
+
+PROJECT LOCATION: /mnt/c/al/Projects/Study/ai/dummyapi/
+
+================================================================================
+WHAT YOU GET
+================================================================================
+
+✓ Complete REST API with 30+ endpoints
+✓ Swagger/OpenAPI 3.0.0 specification
+✓ Express.js implementation with authentication
+✓ Nginx reverse proxy configuration
+✓ Docker & Docker Compose setup
+✓ Comprehensive documentation
+✓ Automated test script
+✓ Production-ready code structure
+
+================================================================================
+QUICK START (Choose One)
+================================================================================
+
+OPTION 1: Using Docker Compose (Recommended - No prerequisites needed)
+─────────────────────────────────────────────────────────────────────────────
+  $ cd /mnt/c/al/Projects/Study/ai/dummyapi
+  $ docker-compose up --build
+
+  ✓ Automatically installs dependencies
+  ✓ Runs both Express API and Nginx
+  ✓ Available at: http://localhost
+  ✓ Press Ctrl+C to stop
+
+
+OPTION 2: Local Development (Requires Node.js 18+)
+─────────────────────────────────────────────────────────────────────────────
+  $ cd /mnt/c/al/Projects/Study/ai/dummyapi
+  $ npm install
+  $ npm start
+
+  ✓ Available at: http://localhost:3000
+  ✓ Press Ctrl+C to stop
+
+
+================================================================================
+TESTING THE API
+================================================================================
+
+TEST 1: Health Check (No authentication required)
+─────────────────────────────────────────────────
+  $ curl http://localhost/v1/health
+
+  Expected: 200 OK with health status
+
+
+TEST 2: Try accessing endpoint without token (should fail)
+──────────────────────────────────────────────────────────
+  $ curl http://localhost/v1/webcams
+
+  Expected: 401 Unauthorized
+
+
+TEST 3: Access with valid token
+────────────────────────────────
+  $ curl http://localhost/v1/webcams \
+    -H "Authorization: Bearer valid-token"
+
+  Expected: 200 OK with empty list []
+
+
+TEST 4: Create a webcam
+───────────────────────
+  $ curl -X POST http://localhost/v1/webcams \
+    -H "Authorization: Bearer valid-token" \
+    -H "Content-Type: application/json" \
+    -d '{
+      "name": "Front Door Camera",
+      "url": "rtsp://192.168.1.100:554/stream",
+      "type": "rtsp",
+      "location": "Front Entrance"
+    }'
+
+  Expected: 201 Created with camera details
+
+
+TEST 5: Automated full test suite
+──────────────────────────────────
+  $ ./test-api.sh
+
+  ✓ Tests all major endpoints
+  ✓ Shows full workflow example
+  ✓ Tests authentication
+  ✓ Color-coded output
+
+================================================================================
+API ENDPOINTS OVERVIEW
+================================================================================
+
+WEBCAMS
+  GET    /v1/webcams                    - List all webcams
+  POST   /v1/webcams                    - Create new webcam
+  GET    /v1/webcams/{id}               - Get details
+  PATCH  /v1/webcams/{id}               - Update
+  DELETE /v1/webcams/{id}               - Delete
+  POST   /v1/webcams/{id}/connect       - Connect
+  POST   /v1/webcams/{id}/disconnect    - Disconnect
+
+STREAMS
+  GET    /v1/streams                    - List streams
+  POST   /v1/streams                    - Start stream
+  GET    /v1/streams/{id}               - Get details
+  DELETE /v1/streams/{id}               - Stop stream
+  POST   /v1/streams/{id}/pause         - Pause
+  POST   /v1/streams/{id}/resume        - Resume
+  GET    /v1/streams/{id}/stats         - Statistics
+
+RECORDINGS
+  GET    /v1/recordings                 - List recordings
+  POST   /v1/recordings                 - Start recording
+  GET    /v1/recordings/{id}            - Get details
+  DELETE /v1/recordings/{id}            - Delete
+  POST   /v1/recordings/{id}/stop       - Stop recording
+  GET    /v1/recordings/{id}/download   - Download file
+  GET    /v1/recordings/{id}/thumbnail  - Get thumbnail
+
+PROCESSING
+  GET    /v1/processing/jobs            - List jobs
+  POST   /v1/processing/jobs            - Create job
+  GET    /v1/processing/jobs/{id}       - Get details
+  GET    /v1/processing/jobs/{id}/result - Get results
+  DELETE /v1/processing/jobs/{id}       - Cancel
+
+ANALYTICS
+  POST   /v1/processing/analytics       - Create analysis
+  GET    /v1/processing/analytics/{id}/results - Get results
+
+HEALTH
+  GET    /v1/health                     - Health check (PUBLIC)
+
+================================================================================
+FILE GUIDE
+================================================================================
+
+DOCUMENTATION (Read These First)
+  README.md              - Complete documentation
+  QUICKSTART.md          - Quick setup guide
+  CURL_EXAMPLES.md       - 100+ ready-to-use examples
+  FILES_SUMMARY.md       - Detailed file descriptions
+  GETTING_STARTED.txt    - This file
+
+API SPECIFICATION
+  swagger.yaml           - OpenAPI 3.0.0 specification
+                           (Use with Swagger UI)
+
+APPLICATION CODE
+  server.js              - Main Express application
+  package.json           - Node.js dependencies
+
+CONFIGURATION
+  nginx.conf             - Nginx reverse proxy
+  Dockerfile             - Docker image definition
+  docker-compose.yml     - Docker Compose setup
+  .env.example           - Environment variables
+
+TESTING
+  test-api.sh            - Automated test script
+
+================================================================================
+AUTHENTICATION
+================================================================================
+
+Required Header:
+  Authorization: Bearer valid-token
+
+Public Endpoint (No token required):
+  GET /v1/health
+
+Token Format:
+  - Type: Bearer Token
+  - Value: "valid-token" (for testing)
+  - Implementation: Check server.js line 20-45
+
+Invalid/Missing Token Response:
+  HTTP 401 Unauthorized
+  {
+    "code": "UNAUTHORIZED",
+    "message": "No authorization token provided"
+  }
+
+================================================================================
+PORTS & SERVICES
+================================================================================
+
+Nginx (Reverse Proxy)
+  Port: 80
+  URL: http://localhost
+  Purpose: Public API gateway
+
+Express API (Backend)
+  Port: 3000
+  URL: http://localhost:3000
+  Purpose: Actual application server
+
+Nginx uses upstream proxy to Express:
+  Request Flow: Client -> Nginx:80 -> Express:3000
+
+================================================================================
+COMMON WORKFLOWS
+================================================================================
+
+WORKFLOW 1: Record a Video Stream
+──────────────────────────────────
+  1. Create webcam (POST /v1/webcams)
+  2. Connect to webcam (POST /v1/webcams/{id}/connect)
+  3. Start stream (POST /v1/streams)
+  4. Start recording (POST /v1/recordings)
+  5. ... wait for recording ...
+  6. Stop recording (POST /v1/recordings/{id}/stop)
+  7. Download recording (GET /v1/recordings/{id}/download)
+
+WORKFLOW 2: Analyze Recording
+──────────────────────────────
+  1. Get recording (GET /v1/recordings/{id})
+  2. Create analytics job (POST /v1/processing/analytics)
+  3. Wait for analysis
+  4. Get results (GET /v1/processing/analytics/{id}/results)
+
+WORKFLOW 3: Convert Video Format
+─────────────────────────────────
+  1. Create processing job (POST /v1/processing/jobs)
+     - type: format_conversion
+     - inputFile: input.mov
+     - outputFormat: mp4
+  2. Wait for job completion
+  3. Get results (GET /v1/processing/jobs/{id}/result)
+  4. Download output file
+
+================================================================================
+TROUBLESHOOTING
+================================================================================
+
+Q: "Cannot connect to Docker daemon"
+A: - Install Docker Desktop
+   - Ensure Docker service is running
+   - On Linux: may need sudo or add to docker group
+
+Q: "Port 80 already in use"
+A: - Change port in docker-compose.yml
+   - Or kill existing process: lsof -ti:80 | xargs kill -9
+
+Q: "API not responding"
+A: - Wait 10-15 seconds for Docker to start
+   - Check logs: docker-compose logs -f api
+   - Verify containers: docker-compose ps
+
+Q: "401 Unauthorized errors"
+A: - Verify token header: "Authorization: Bearer valid-token"
+   - Note: /health doesn't need authentication
+
+Q: "Invalid JSON response"
+A: - Add header: -H "Content-Type: application/json"
+   - Verify request body is valid JSON
+
+================================================================================
+NEXT STEPS
+================================================================================
+
+1. START THE API
+   $ docker-compose up --build
+   Wait for "Video API server running on port 3000"
+
+2. TEST IT
+   $ ./test-api.sh
+   Or manually test endpoints with curl
+
+3. EXPLORE DOCUMENTATION
+   - Read README.md for full details
+   - Review swagger.yaml for all endpoints
+   - Check CURL_EXAMPLES.md for more examples
+
+4. INTEGRATE
+   - Use API in your application
+   - Reference CURL_EXAMPLES.md for integration
+   - Refer to swagger.yaml for endpoint details
+
+5. CUSTOMIZE FOR PRODUCTION
+   - Replace token "valid-token" with JWT
+   - Use database instead of in-memory storage
+   - Add SSL certificates in ssl/ directory
+   - Configure nginx.conf for your domain
+   - Setup proper logging and monitoring
+
+================================================================================
+PROJECT STATISTICS
+================================================================================
+
+✓ 11 Total Files
+✓ 30+ API Endpoints
+✓ 15+ Data Models
+✓ 744 Lines (server.js)
+✓ 100+ cURL Examples
+✓ Full API Documentation
+✓ OpenAPI 3.0.0 Compliant
+✓ Docker Ready
+✓ Production Code Quality
+
+================================================================================
+SUPPORT & RESOURCES
+================================================================================
+
+Documentation:
+  - README.md              Full documentation
+  - QUICKSTART.md          Quick setup
+  - CURL_EXAMPLES.md       API examples
+  - swagger.yaml           API specification
+
+Code:
+  - server.js              Main application
+  - nginx.conf             Web server config
+  - test-api.sh            Testing script
+
+Community:
+  - OpenCode: https://github.com/anomalyco/opencode
+
+================================================================================
+QUICK COMMAND REFERENCE
+================================================================================
+
+Start Service:
+  docker-compose up --build
+
+Stop Service:
+  docker-compose down
+
+View Logs:
+  docker-compose logs -f api
+
+Run Tests:
+  ./test-api.sh
+
+Health Check:
+  curl http://localhost/v1/health
+
+List Webcams:
+  curl http://localhost/v1/webcams -H "Authorization: Bearer valid-token"
+
+Create Webcam:
+  curl -X POST http://localhost/v1/webcams \
+    -H "Authorization: Bearer valid-token" \
+    -H "Content-Type: application/json" \
+    -d '{"name":"Test","url":"rtsp://test","type":"rtsp"}'
+
+================================================================================
+
+For more information, see README.md or QUICKSTART.md
+
+Good luck! 🎥
