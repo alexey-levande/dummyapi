@@ -99,6 +99,12 @@ app.get('/api/spec', (req, res) => {
 
 // Swagger UI HTML (public)
 app.get('/docs', (req, res) => {
+  // Detect if we're behind a reverse proxy at /api path
+  // Check X-Original-Request-URI header set by Nginx (preserves /api/docs)
+  const originalUri = req.headers['x-original-request-uri'] || req.originalUrl;
+  const basePath = originalUri.includes('/api/') ? '/api' : '';
+  const swaggerUrl = `${basePath}/swagger.yaml`;
+  
   const html = `
 <!DOCTYPE html>
 <html>
@@ -129,7 +135,7 @@ app.get('/docs', (req, res) => {
     <script>
       window.onload = function() {
         const ui = SwaggerUIBundle({
-          url: '/swagger.yaml',
+          url: '${swaggerUrl}',
           dom_id: '#swagger-ui',
           deepLinking: true,
           presets: [
