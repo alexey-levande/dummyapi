@@ -6,7 +6,7 @@ WORKDIR /app
 COPY . .
 
 # Install dependencies
-RUN npm ci --only=production
+RUN npm install --omit=dev
 
 # Expose port
 EXPOSE 3000
