@@ -1,7 +1,8 @@
 # Nginx Configuration - Production
 # Domain: data01.al64.abrdns.com
 # SSL: Let's Encrypt certificates
-# Backend: Docker container on port 3000
+# Backend: Docker container on port 3000 (serves /v1/*)
+# Frontend: Static website from /var/www/data01.al64.abrdns.com
 
 # Rate Limiting Zone (must be in http block, not server block)
 limit_req_zone $binary_remote_addr zone=api_limit:10m rate=10r/s;
@@ -51,8 +52,13 @@ server {
     proxy_send_timeout 60s;
     proxy_read_timeout 60s;
 
-    # Health Check Endpoint
-    location /v1/health {
+    # Root directory for static website
+    root /var/www/data01.al64.abrdns.com;
+
+    # API Health Check Endpoint
+    location /api/v1/health {
+        # Rewrite /api/v1/* to /v1/* for Docker backend
+        rewrite ^/api/(.*) /$1 break;
         proxy_pass http://localhost:3000;
         proxy_http_version 1.1;
         proxy_set_header Host $host;
@@ -63,7 +69,9 @@ server {
     }
 
     # API Endpoints
-    location /v1/ {
+    location /api/v1/ {
+        # Rewrite /api/v1/* to /v1/* for Docker backend
+        rewrite ^/api/(.*) /$1 break;
         proxy_pass http://localhost:3000;
         proxy_http_version 1.1;
         
@@ -73,7 +81,7 @@ server {
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;
         
-        # WebSocket Support (if needed)
+        # WebSocket Support
         proxy_set_header Upgrade $http_upgrade;
         proxy_set_header Connection "upgrade";
         
@@ -82,25 +90,28 @@ server {
         proxy_request_buffering off;
     }
 
-    # Swagger/OpenAPI Documentation
-    location /swagger.yaml {
-        proxy_pass http://localhost:3000/swagger.yaml;
+    # Swagger/OpenAPI Documentation (also via /api path)
+    location /api/swagger.yaml {
+        rewrite ^/api/(.*) /$1 break;
+        proxy_pass http://localhost:3000;
         proxy_http_version 1.1;
         proxy_set_header Host $host;
         access_log off;
     }
 
-    # API Specification
+    # API Specification (also via /api path)
     location /api/spec {
-        proxy_pass http://localhost:3000/api/spec;
+        rewrite ^/api/(.*) /$1 break;
+        proxy_pass http://localhost:3000;
         proxy_http_version 1.1;
         proxy_set_header Host $host;
         access_log off;
     }
 
-    # Docs
-    location /docs {
-        proxy_pass http://localhost:3000/docs;
+    # Docs endpoint (also via /api path)
+    location /api/docs {
+        rewrite ^/api/(.*) /$1 break;
+        proxy_pass http://localhost:3000;
         proxy_http_version 1.1;
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
@@ -129,15 +140,30 @@ server {
         proxy_request_buffering off;
     }
 
+    # Static Website - Serve files from root
+    # This includes HTML, CSS, JS, images, fonts, etc.
+    location / {
+        # Try to serve file, then directory, then index.html (SPA support)
+        try_files $uri $uri/ /index.html;
+        
+        # Caching for static assets
+        location ~* \.(js|css|png|jpg|jpeg|gif|ico|svg|woff|woff2|ttf|eot)$ {
+            expires 1y;
+            add_header Cache-Control "public, immutable";
+        }
+        
+        # HTML files - no caching (always check for new version)
+        location ~* \.html$ {
+            expires -1;
+            add_header Cache-Control "no-cache, no-store, must-revalidate";
+        }
+    }
+
     # Deny access to hidden files
     location ~ /\. {
         deny all;
         access_log off;
         log_not_found off;
     }
-
-    # Default
-    location / {
-        return 404;
-    }
 }
+
