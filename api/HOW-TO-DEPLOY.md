@@ -32,8 +32,8 @@ git pull origin main
 ## Step 3: Build Docker Image
 
 ```bash
-cd /opt/api/deploy/docker
-docker build -t dummyapi:latest .
+cd /opt/api
+docker build -t dummyapi:latest -f deploy/docker/Dockerfile src/
 ```
 
 **Expected output:**
