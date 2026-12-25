@@ -7,6 +7,7 @@
 ## Quick Links
 
 - **Deploy to production:** [HOW-TO-DEPLOY.md](HOW-TO-DEPLOY.md)
+- **Configure Nginx:** [HOW-TO-NGINX.md](HOW-TO-NGINX.md)
 - **Local development:** [HOW-TO-DEVELOP.md](HOW-TO-DEVELOP.md)
 - **Test the API:** [HOW-TO-TEST.md](HOW-TO-TEST.md)
 - **Update & redeploy:** [HOW-TO-UPDATE.md](HOW-TO-UPDATE.md)
@@ -57,6 +58,7 @@ To test the API, see [HOW-TO-TEST.md](HOW-TO-TEST.md)
 | Task | File |
 |------|------|
 | Deploy to production | [HOW-TO-DEPLOY.md](HOW-TO-DEPLOY.md) |
+| Configure Nginx reverse proxy | [HOW-TO-NGINX.md](HOW-TO-NGINX.md) |
 | Update API code & redeploy | [HOW-TO-UPDATE.md](HOW-TO-UPDATE.md) |
 | Set up local development | [HOW-TO-DEVELOP.md](HOW-TO-DEVELOP.md) |
 | Test endpoints | [HOW-TO-TEST.md](HOW-TO-TEST.md) |
