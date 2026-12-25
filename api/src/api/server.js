@@ -30,8 +30,15 @@ const storage = {
 
 // Authentication Middleware
 const authenticateToken = (req, res, next) => {
-  // Health endpoint is public
-  if (req.path === '/v1/health') {
+  // Public endpoints (no auth required)
+  const publicPaths = [
+    '/v1/health',
+    '/docs',
+    '/swagger.yaml',
+    '/api/spec',
+  ];
+
+  if (publicPaths.includes(req.path)) {
     return next();
   }
 
