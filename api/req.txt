@@ -1,1 +1,0 @@
-I need a Swagger file for a web-api covering the video processing/recording and managing online web-cams.
