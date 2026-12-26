@@ -14,7 +14,7 @@ echo "======================================================================"
 echo ""
 echo "STEP 1: Pulling latest code from Git repository..."
 cd "$(dirname "$0")"
-git pull origin main
+git rebase && git pull origin main
 if [ $? -eq 0 ]; then
     echo "✓ Git pull successful"
 else
