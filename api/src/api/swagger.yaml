@@ -13,16 +13,17 @@ info:
     Authorization: Bearer valid-token
     ```
     
-    **Public Endpoints** (no authentication required):
-    - `POST /login` - User login
-    - `GET /health` - API health check
-    - `GET /docs` - Swagger UI documentation
-    - `GET /swagger.yaml` - OpenAPI specification
-    - `GET /api/spec` - API specification in JSON
-    
-    **Note on Login:** The login endpoint is currently configured for demonstration purposes.
-    It always returns an "Invalid email or password" error. No valid credentials exist.
-    In production, integrate with a real authentication service to generate and validate tokens.
+     **Public Endpoints** (no authentication required):
+     - `POST /login` - User login
+     - `POST /logout` - User logout
+     - `GET /health` - API health check
+     - `GET /docs` - Swagger UI documentation
+     - `GET /swagger.yaml` - OpenAPI specification
+     - `GET /api/spec` - API specification in JSON
+     
+     **Note on Login:** The login endpoint is currently configured for demonstration purposes.
+     It always returns an "Invalid email or password" error. No valid credentials exist.
+     In production, integrate with a real authentication service to generate and validate tokens.
     
     ## Error Responses
     
@@ -131,9 +132,35 @@ paths:
                   code:
                     type: string
                     enum: [UNAUTHORIZED]
+                   message:
+                     type: string
+                     example: Invalid email or password
+
+  /logout:
+    post:
+      tags:
+        - Authentication
+      summary: User logout
+      description: |
+        Logout and terminate the user session.
+        
+        **Note:** This endpoint always returns success.
+        In production, it would invalidate the authentication token.
+      operationId: logoutUser
+      responses:
+        '200':
+          description: Logout successful
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: string
+                    enum: [SUCCESS]
                   message:
                     type: string
-                    example: Invalid email or password
+                    example: Logged out successfully
 
   /webcams:
     get:

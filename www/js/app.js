@@ -582,9 +582,26 @@ const app = createApp({
     },
     methods: {
         logout() {
-            localStorage.removeItem('authToken');
-            localStorage.removeItem('userEmail');
-            this.$router.push('/login');
+            // Call API logout endpoint
+            fetch('/api/v1/logout', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                }
+            })
+            .then(response => {
+                // Clear auth data regardless of response
+                localStorage.removeItem('authToken');
+                localStorage.removeItem('userEmail');
+                this.$router.push('/login');
+            })
+            .catch(error => {
+                console.error('Logout error:', error);
+                // Still clear auth data on error
+                localStorage.removeItem('authToken');
+                localStorage.removeItem('userEmail');
+                this.$router.push('/login');
+            });
         }
     }
 });

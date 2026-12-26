@@ -34,6 +34,7 @@ const authenticateToken = (req, res, next) => {
   const publicPaths = [
     '/v1/health',
     '/v1/login',
+    '/v1/logout',
     '/docs',
     '/swagger.yaml',
     '/api/spec',
@@ -177,6 +178,16 @@ app.post('/v1/login', (req, res) => {
   return res.status(401).json({
     code: 'UNAUTHORIZED',
     message: 'Invalid email or password',
+  });
+});
+
+// Logout endpoint (public - always returns success)
+app.post('/v1/logout', (req, res) => {
+  // In a real application, this would invalidate the session/token
+  // For demonstration purposes, always return success
+  return res.status(200).json({
+    code: 'SUCCESS',
+    message: 'Logged out successfully',
   });
 });
 
