@@ -16,6 +16,7 @@ const LoginPage = {
                             v-model="email" 
                             type="email" 
                             placeholder="Enter your email"
+                            :disabled="isLoading"
                             required
                         >
                     </div>
@@ -26,15 +27,18 @@ const LoginPage = {
                             v-model="password" 
                             type="password" 
                             placeholder="Enter your password"
+                            :disabled="isLoading"
                             required
                         >
                     </div>
-                    <button type="submit" class="btn btn-primary btn-block">Login</button>
+                    <button type="submit" class="btn btn-primary btn-block" :disabled="isLoading">
+                        {{ isLoading ? 'Logging in...' : 'Login' }}
+                    </button>
                 </form>
                 <div class="login-info">
-                    <p><strong>Demo Credentials:</strong></p>
-                    <p>Email: demo@example.com</p>
-                    <p>Password: password123</p>
+                    <p><strong>API Endpoint:</strong></p>
+                    <p>POST /api/v1/login</p>
+                    <p><strong>Note:</strong> This endpoint always returns "Invalid email or password"</p>
                 </div>
             </div>
         </div>
@@ -43,22 +47,58 @@ const LoginPage = {
         return {
             email: '',
             password: '',
-            loginError: ''
+            loginError: '',
+            isLoading: false
         };
     },
     methods: {
-        handleLogin() {
-            // Dummy authentication
-            if (this.email === 'demo@example.com' && this.password === 'password123') {
-                // Store auth token in localStorage
-                localStorage.setItem('authToken', 'valid-token');
-                localStorage.setItem('userEmail', this.email);
-                this.$router.push('/home');
-            } else {
-                this.loginError = 'Invalid email or password';
+        async handleLogin() {
+            if (!this.email || !this.password) {
+                this.loginError = 'Email and password are required';
                 setTimeout(() => {
                     this.loginError = '';
                 }, 3000);
+                return;
+            }
+
+            this.isLoading = true;
+            this.loginError = '';
+
+            try {
+                // Call API login endpoint
+                const response = await fetch('/api/v1/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        email: this.email,
+                        password: this.password
+                    })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    // Store auth token in localStorage
+                    localStorage.setItem('authToken', data.token || 'valid-token');
+                    localStorage.setItem('userEmail', this.email);
+                    this.$router.push('/home');
+                } else {
+                    // Show error message from API
+                    this.loginError = data.message || 'Invalid email or password';
+                    setTimeout(() => {
+                        this.loginError = '';
+                    }, 3000);
+                }
+            } catch (error) {
+                console.error('Login error:', error);
+                this.loginError = 'Failed to connect to login service. Please try again.';
+                setTimeout(() => {
+                    this.loginError = '';
+                }, 3000);
+            } finally {
+                this.isLoading = false;
             }
         }
     }

@@ -5,6 +5,34 @@ info:
     A comprehensive API for managing online webcams, processing video streams,
     and recording video content. Supports real-time streaming, video analytics,
     and media file management.
+    
+    ## Authentication
+    
+    Most endpoints require Bearer token authentication via the `Authorization` header:
+    ```
+    Authorization: Bearer valid-token
+    ```
+    
+    **Public Endpoints** (no authentication required):
+    - `POST /login` - User login
+    - `GET /health` - API health check
+    - `GET /docs` - Swagger UI documentation
+    - `GET /swagger.yaml` - OpenAPI specification
+    - `GET /api/spec` - API specification in JSON
+    
+    **Note on Login:** The login endpoint is currently configured for demonstration purposes.
+    It always returns an "Invalid email or password" error. No valid credentials exist.
+    In production, integrate with a real authentication service to generate and validate tokens.
+    
+    ## Error Responses
+    
+    All error responses follow this format:
+    ```json
+    {
+      "code": "ERROR_CODE",
+      "message": "Human readable error message"
+    }
+    ```
   version: 1.0.0
   contact:
     name: API Support
@@ -19,6 +47,8 @@ servers:
     description: Development server (direct to Docker)
 
 tags:
+  - name: Authentication
+    description: User authentication and login
   - name: Webcams
     description: Manage webcam devices and connections
   - name: Streams
@@ -45,15 +75,65 @@ paths:
               schema:
                 type: object
                 properties:
-                  status:
+                   status:
+                     type: string
+                     enum: [healthy, degraded, unhealthy]
+                   timestamp:
+                     type: string
+                     format: date-time
+                   uptime:
+                     type: number
+                     description: Uptime in seconds
+
+  /login:
+    post:
+      tags:
+        - Authentication
+      summary: User login
+      description: |
+        Authenticate user with email and password.
+        
+        **Note:** This endpoint always returns "Invalid email or password" error.
+        No valid credentials exist for demonstration purposes.
+      operationId: loginUser
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+            examples:
+              valid:
+                summary: Example login request
+                value:
+                  email: user@example.com
+                  password: password123
+      responses:
+        '200':
+          description: Login successful (would return token in production)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+        '400':
+          description: Missing required fields
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/responses/BadRequest'
+        '401':
+          description: Invalid email or password
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
                     type: string
-                    enum: [healthy, degraded, unhealthy]
-                  timestamp:
+                    enum: [UNAUTHORIZED]
+                  message:
                     type: string
-                    format: date-time
-                  uptime:
-                    type: number
-                    description: Uptime in seconds
+                    example: Invalid email or password
 
   /webcams:
     get:
@@ -766,6 +846,47 @@ paths:
 
 components:
   schemas:
+    LoginRequest:
+      type: object
+      required:
+        - email
+        - password
+      properties:
+        email:
+          type: string
+          format: email
+          description: User email address
+          example: user@example.com
+        password:
+          type: string
+          format: password
+          description: User password
+          example: password123
+
+    LoginResponse:
+      type: object
+      properties:
+        code:
+          type: string
+          enum: [SUCCESS, UNAUTHORIZED]
+        message:
+          type: string
+        token:
+          type: string
+          description: Authentication token (for future use)
+          example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+        user:
+          type: object
+          properties:
+            id:
+              type: string
+              format: uuid
+            email:
+              type: string
+              format: email
+            name:
+              type: string
+
     Webcam:
       type: object
       properties:

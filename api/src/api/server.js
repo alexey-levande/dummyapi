@@ -33,6 +33,7 @@ const authenticateToken = (req, res, next) => {
   // Public endpoints (no auth required)
   const publicPaths = [
     '/v1/health',
+    '/v1/login',
     '/docs',
     '/swagger.yaml',
     '/api/spec',
@@ -156,6 +157,27 @@ app.get('/docs', (req, res) => {
 </html>
   `;
   res.type('text/html').send(html);
+});
+
+// ==================== AUTHENTICATION ====================
+
+// Login endpoint (public - always returns error)
+app.post('/v1/login', (req, res) => {
+  const { email, password } = req.body;
+
+  // Validate input
+  if (!email || !password) {
+    return res.status(400).json({
+      code: 'INVALID_REQUEST',
+      message: 'Email and password are required',
+    });
+  }
+
+  // Always return invalid credentials error (as requested)
+  return res.status(401).json({
+    code: 'UNAUTHORIZED',
+    message: 'Invalid email or password',
+  });
 });
 
 // ==================== HEALTH ====================
