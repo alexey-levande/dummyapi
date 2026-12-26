@@ -35,11 +35,6 @@ const LoginPage = {
                         {{ isLoading ? 'Logging in...' : 'Login' }}
                     </button>
                 </form>
-                <div class="login-info">
-                    <p><strong>API Endpoint:</strong></p>
-                    <p>POST /api/v1/login</p>
-                    <p><strong>Note:</strong> This endpoint always returns "Invalid email or password"</p>
-                </div>
             </div>
         </div>
     `,
