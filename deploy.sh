@@ -13,7 +13,7 @@ echo "======================================================================"
 # Step 1: Pull from Git
 echo ""
 echo "STEP 1: Pulling latest code from Git repository..."
-cd /mnt/c/al/Projects/Study/ai/dummyapi
+cd "$(dirname "$0")"
 git pull origin main
 if [ $? -eq 0 ]; then
     echo "✓ Git pull successful"
@@ -39,7 +39,7 @@ fi
 # Step 3: Build new Docker image
 echo ""
 echo "STEP 3: Building new Docker image..."
-cd /mnt/c/al/Projects/Study/ai/dummyapi/api
+cd "$(dirname "$0")/api"
 docker build -t dummyapi:latest -f deploy/docker/Dockerfile src/
 if [ $? -eq 0 ]; then
     echo "✓ Docker image built successfully"
@@ -72,7 +72,7 @@ fi
 echo ""
 echo "STEP 5: Replacing Nginx configuration..."
 NGINX_CONFIG="/etc/nginx/sites-available/default"
-SOURCE_CONFIG="/mnt/c/al/Projects/Study/ai/dummyapi/api/deploy/nginx/nginx.conf.production"
+SOURCE_CONFIG="./api/deploy/nginx/nginx.conf.production"
 
 if [ ! -f "$SOURCE_CONFIG" ]; then
     echo "✗ Source Nginx config not found at $SOURCE_CONFIG"
@@ -95,7 +95,7 @@ fi
 # Step 6: Replace website files
 echo ""
 echo "STEP 6: Replacing website files..."
-WEBSITE_SOURCE="/mnt/c/al/Projects/Study/ai/dummyapi/www"
+WEBSITE_SOURCE="./www"
 WEBSITE_DEST="/var/www/data01.al64.abrdns.com"
 
 if [ ! -d "$WEBSITE_SOURCE" ]; then
