@@ -72,7 +72,7 @@ fi
 echo ""
 echo "STEP 5: Replacing Nginx configuration..."
 NGINX_CONFIG="/etc/nginx/sites-available/default"
-SOURCE_CONFIG="./api/deploy/nginx/nginx.conf.production"
+SOURCE_CONFIG="./deploy/nginx/nginx.conf.production"
 
 if [ ! -f "$SOURCE_CONFIG" ]; then
     echo "✗ Source Nginx config not found at $SOURCE_CONFIG"
@@ -91,6 +91,8 @@ else
     echo "✗ Failed to replace Nginx configuration"
     exit 1
 fi
+
+cd ../
 
 # Step 6: Replace website files
 echo ""
