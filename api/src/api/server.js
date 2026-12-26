@@ -166,15 +166,23 @@ app.get('/docs', (req, res) => {
 app.post('/v1/login', (req, res) => {
   const { email, password } = req.body;
 
+  // Log the login attempt for debugging
+  console.log('[LOGIN] User attempting login with email:', email);
+
   // Validate input
   if (!email || !password) {
+    console.log('[LOGIN] Validation failed: missing email or password');
     return res.status(400).json({
       code: 'INVALID_REQUEST',
       message: 'Email and password are required',
     });
   }
 
+  // Log received credentials
+  console.log('[LOGIN] Received credentials - Email:', email, 'Password length:', password.length);
+
   // Always return invalid credentials error (as requested)
+  console.log('[LOGIN] Returning 401 Unauthorized');
   return res.status(401).json({
     code: 'UNAUTHORIZED',
     message: 'Invalid email or password',

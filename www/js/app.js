@@ -65,28 +65,40 @@ const LoginPage = {
             this.loginError = '';
 
             try {
+                // Prepare credentials
+                const credentials = {
+                    email: this.email,
+                    password: this.password
+                };
+                
+                console.log('Sending login request to /api/v1/login with credentials:', {
+                    email: credentials.email,
+                    password: '****' // Log masked password for security
+                });
+
                 // Call API login endpoint
                 const response = await fetch('/api/v1/login', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
                     },
-                    body: JSON.stringify({
-                        email: this.email,
-                        password: this.password
-                    })
+                    body: JSON.stringify(credentials)
                 });
 
+                console.log('Login response status:', response.status);
                 const data = await response.json();
+                console.log('Login response data:', data);
 
                 if (response.ok) {
                     // Store auth token in localStorage
                     localStorage.setItem('authToken', data.token || 'valid-token');
                     localStorage.setItem('userEmail', this.email);
+                    console.log('Login successful, redirecting to home');
                     this.$router.push('/home');
                 } else {
                     // Show error message from API
                     this.loginError = data.message || 'Invalid email or password';
+                    console.log('Login failed:', this.loginError);
                     setTimeout(() => {
                         this.loginError = '';
                     }, 3000);
